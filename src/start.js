@@ -7,5 +7,7 @@ mkdirSync(dir, { recursive: true });
 const host = process.env.HOST || '127.0.0.1';
 const port = Number(process.env.PORT || 3000);
 const app = createApp(join(dir, 'issues.sqlite'));
-app.listen(port, host, () => console.log('Dayboard listening at http://' + host + ':' + app.address().port));
+app.listen(port, host, () =>
+  console.log('Dayboard listening at http://' + host + ':' + app.address().port),
+);
 process.once('SIGTERM', () => app.close());

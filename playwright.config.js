@@ -4,6 +4,6 @@ export default defineConfig({
   testDir: './e2e',
   use: {
     channel: process.env.BROWSER_CHANNEL || undefined,
-    screenshot: 'only-on-failure'
-  }
+    screenshot: 'only-on-failure',
+  },
 });

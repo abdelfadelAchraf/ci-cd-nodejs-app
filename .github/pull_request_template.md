@@ -8,6 +8,7 @@ What user problem or delivery risk does this solve?
 
 ## Verification
 
+- [ ] Run `npm run format:check`.
 - [ ] Run the relevant tests and include results.
 - [ ] Include screenshots for visible changes.
 - [ ] Confirm the expected GitHub Actions jobs ran.
