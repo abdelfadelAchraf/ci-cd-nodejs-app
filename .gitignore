@@ -2,4 +2,6 @@ node_modules/
 data/
 .env*
 coverage/
+test-results/
+playwright-report/
 *.log

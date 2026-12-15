@@ -6,6 +6,7 @@
   "engines": { "node": ">=24" },
   "scripts": {
     "start": "node src/start.js",
-    "test": "node --test"
+    "test": "node --check public/board.js && node --check src/start.js && node --test",
+    "test:e2e": "playwright test"
   }
 }
