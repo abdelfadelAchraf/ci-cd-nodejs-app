@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dayboard · Issue tracker</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/board.js"></script>
+</head>
+<body>
+  <header><div><strong><i aria-hidden="true">✳</i> Dayboard</strong><time></time></div></header>
+  <main>
+    <div class="row"><h1>Issue board</h1><button id="new">＋ New issue</button></div>
+    <div class="row filters">
+      <input type="search" placeholder="Search issues…" aria-label="Search issues">
+      <select id="filter" aria-label="Filter by priority"><option value="">All priorities</option><option>High</option><option>Medium</option><option>Low</option></select>
+      <div id="progress"><span></span><progress aria-label="Board completion" max="1" value="0"></progress></div>
+    </div>
+    <p role="alert"></p>
+    <div id="board"></div>
+  </main>
+  <dialog aria-labelledby="heading">
+    <form>
+      <h2 id="heading">New issue</h2>
+      <label>Title<input name="title" maxlength="120" required autofocus placeholder="What needs doing?"></label>
+      <label>Notes<textarea name="notes" rows="4" maxlength="1000"></textarea></label>
+      <div class="row">
+        <label>Priority<select name="priority"><option>High</option><option selected>Medium</option><option>Low</option></select></label>
+        <label>Status<select name="status"><option>Backlog</option><option>In progress</option><option>Done</option></select></label>
+      </div>
+      <p role="alert"></p>
+      <div class="row actions">
+        <button type="button" id="delete">Delete</button>
+        <button type="button" id="cancel">Cancel</button>
+        <button type="submit">Save issue</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>

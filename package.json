@@ -1,0 +1,12 @@
+{
+  "name": "dayboard",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "start": "node src/start.js",
+    "test": "node --check public/board.js && node --check src/start.js && node --test",
+    "test:e2e": "playwright test"
+  }
+}
