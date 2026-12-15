@@ -29,7 +29,7 @@ for (const width of [390, 1280]) {
       await expect(page.getByText('1 of 1 done')).toBeVisible();
       expect(await page.evaluate(() => document.body.scrollWidth)).toBeLessThanOrEqual(width);
       await card.click();
-      page.once('dialog', dialog => dialog.accept());
+      page.once('dialog', (dialog) => dialog.accept());
       await editor.getByRole('button', { name: 'Delete' }).click();
       await expect(page.getByText('0 of 0 done')).toBeVisible();
     } finally {

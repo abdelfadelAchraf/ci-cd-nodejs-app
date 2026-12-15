@@ -3,10 +3,17 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=24" },
+  "engines": {
+    "node": ">=24"
+  },
   "scripts": {
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
     "start": "node src/start.js",
     "test": "node --check public/board.js && node --check src/start.js && node --test",
     "test:e2e": "playwright test"
+  },
+  "devDependencies": {
+    "prettier": "3.10.3"
   }
 }

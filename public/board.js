@@ -1,4 +1,4 @@
-const $ = selector => document.querySelector(selector);
+const $ = (selector) => document.querySelector(selector);
 const form = $('form');
 const dialog = $('dialog');
 const statuses = ['Backlog', 'In progress', 'Done'];
@@ -7,7 +7,9 @@ const filter = $('#filter');
 let issues = [];
 let editing;
 $('time').textContent = new Date().toLocaleDateString('en-GB', {
-  weekday: 'long', month: 'long', day: 'numeric'
+  weekday: 'long',
+  month: 'long',
+  day: 'numeric',
 });
 
 function node(tag, text, className = '') {
@@ -30,17 +32,19 @@ function edit(issue) {
 }
 
 function render() {
-  const done = issues.filter(i => i.status === 'Done').length;
+  const done = issues.filter((i) => i.status === 'Done').length;
   $('#progress span').textContent = done + ' of ' + issues.length + ' done';
   $('progress').max = issues.length || 1;
   $('progress').value = done;
   const query = search.value.toLowerCase().trim();
-  const matches = issues.filter(i =>
-    (!filter.value || i.priority === filter.value) &&
-    [i.title, i.notes, '#' + i.id].some(value => value.toLowerCase().includes(query)));
+  const matches = issues.filter(
+    (i) =>
+      (!filter.value || i.priority === filter.value) &&
+      [i.title, i.notes, '#' + i.id].some((value) => value.toLowerCase().includes(query)),
+  );
   $('#board').replaceChildren();
   for (const status of statuses) {
-    const group = matches.filter(i => i.status === status);
+    const group = matches.filter((i) => i.status === status);
     const column = node('section', '');
     const heading = node('h2', status);
     heading.append(node('span', group.length));
@@ -80,11 +84,13 @@ async function refresh() {
 
 async function save(method) {
   const buttons = form.querySelectorAll('button');
-  buttons.forEach(b => b.disabled = true);
+  buttons.forEach((b) => (b.disabled = true));
   try {
     await request(editing ? '/' + editing : '', {
-      method, headers: { 'Content-Type': 'application/json' },
-      body: method === 'DELETE' ? undefined : JSON.stringify(Object.fromEntries(new FormData(form)))
+      method,
+      headers: { 'Content-Type': 'application/json' },
+      body:
+        method === 'DELETE' ? undefined : JSON.stringify(Object.fromEntries(new FormData(form))),
     });
     dialog.close();
     search.value = filter.value = '';
@@ -92,7 +98,7 @@ async function save(method) {
   } catch (error) {
     $('dialog p').textContent = error.message;
   } finally {
-    buttons.forEach(b => b.disabled = false);
+    buttons.forEach((b) => (b.disabled = false));
   }
 }
 
@@ -101,7 +107,7 @@ $('#cancel').onclick = () => dialog.close();
 $('#delete').onclick = () => {
   if (confirm('Permanently delete this issue?')) save('DELETE');
 };
-form.onsubmit = event => {
+form.onsubmit = (event) => {
   event.preventDefault();
   save(editing ? 'PUT' : 'POST');
 };

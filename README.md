@@ -18,6 +18,13 @@ Open [Dayboard](http://127.0.0.1:3000). Create a high-priority issue, open its c
 
 Dayboard is designed for a single user. Anyone with network access can read and modify the board. Keep it on loopback until authentication is added.
 
+## Code formatting
+
+Run `npm run format` to apply the shared Prettier rules, then review the diff before committing.
+Run `npm run format:check` to check files without changing them.
+
+The [Formatting workflow](.github/workflows/format.yml) checks pull requests and pushes to main independently of the test and delivery jobs. It covers JavaScript, HTML, CSS, JSON, YAML and Markdown. Git normalizes text files to LF across platforms. The npm lockfile is excluded from formatting.
+
 ## How delivery works
 
 ```mermaid
@@ -58,13 +65,13 @@ The [deployment script](scripts/deploy.sh) pulls the image before stopping the p
 
 ## HTTP endpoints
 
-| Method | Path | Purpose |
-| --- | --- | --- |
-| GET | /health | Check database availability |
-| GET | /api/issues | List newest issues first |
-| POST | /api/issues | Create an issue |
-| PUT | /api/issues/{id} | Replace an issue |
-| DELETE | /api/issues/{id} | Delete an issue |
+| Method | Path             | Purpose                     |
+| ------ | ---------------- | --------------------------- |
+| GET    | /health          | Check database availability |
+| GET    | /api/issues      | List newest issues first    |
+| POST   | /api/issues      | Create an issue             |
+| PUT    | /api/issues/{id} | Replace an issue            |
+| DELETE | /api/issues/{id} | Delete an issue             |
 
 Send JSON with a required title of up to 120 characters, optional notes up to 1,000 characters, priority (Low, Medium or High) and status (Backlog, In progress or Done). Omitted fields default to empty notes, Medium and Backlog.
 

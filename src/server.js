@@ -2,13 +2,19 @@ import { createServer } from 'node:http';
 import { readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 
-const assets = new Map([
-  ['/', 'index.html', 'text/html'],
-  ['/board.js', 'board.js', 'text/javascript'],
-  ['/style.css', 'style.css', 'text/css']
-].map(([path, file, type]) => [path, {
-  type, content: readFileSync(new URL('../public/' + file, import.meta.url))
-}]));
+const assets = new Map(
+  [
+    ['/', 'index.html', 'text/html'],
+    ['/board.js', 'board.js', 'text/javascript'],
+    ['/style.css', 'style.css', 'text/css'],
+  ].map(([path, file, type]) => [
+    path,
+    {
+      type,
+      content: readFileSync(new URL('../public/' + file, import.meta.url)),
+    },
+  ]),
+);
 
 function error(status, message) {
   return Object.assign(new Error(message), { status });
@@ -31,10 +37,15 @@ async function readIssue(req) {
     throw error(400, 'Invalid JSON');
   }
   const { title, priority = 'Medium', status = 'Backlog', notes = '' } = issue ?? {};
-  if (typeof title !== 'string' || !title.trim() || title.length > 120 ||
-      typeof notes !== 'string' || notes.length > 1000 ||
-      !['Low', 'Medium', 'High'].includes(priority) ||
-      !['Backlog', 'In progress', 'Done'].includes(status)) {
+  if (
+    typeof title !== 'string' ||
+    !title.trim() ||
+    title.length > 120 ||
+    typeof notes !== 'string' ||
+    notes.length > 1000 ||
+    !['Low', 'Medium', 'High'].includes(priority) ||
+    !['Backlog', 'In progress', 'Done'].includes(status)
+  ) {
     throw error(422, 'Check title, notes, priority and status');
   }
   return [title.trim(), notes.trim(), priority, status];
@@ -47,8 +58,12 @@ export function createApp(filename = ':memory:') {
     notes TEXT NOT NULL, priority TEXT NOT NULL, status TEXT NOT NULL
   )`);
   const list = db.prepare('SELECT * FROM issues ORDER BY id DESC');
-  const insert = db.prepare('INSERT INTO issues(title,notes,priority,status) VALUES(?,?,?,?) RETURNING *');
-  const update = db.prepare('UPDATE issues SET title=?, notes=?, priority=?, status=? WHERE id=? RETURNING *');
+  const insert = db.prepare(
+    'INSERT INTO issues(title,notes,priority,status) VALUES(?,?,?,?) RETURNING *',
+  );
+  const update = db.prepare(
+    'UPDATE issues SET title=?, notes=?, priority=?, status=? WHERE id=? RETURNING *',
+  );
   const remove = db.prepare('DELETE FROM issues WHERE id=? RETURNING id');
 
   const server = createServer(async (req, res) => {
@@ -63,7 +78,7 @@ export function createApp(filename = ':memory:') {
         const { type, content } = assets.get(path);
         res.writeHead(200, {
           'Content-Type': type + '; charset=utf-8',
-          'Content-Security-Policy': "default-src 'self'; frame-ancestors 'none'"
+          'Content-Security-Policy': "default-src 'self'; frame-ancestors 'none'",
         });
         return res.end(content);
       }
@@ -73,12 +88,14 @@ export function createApp(filename = ':memory:') {
       }
       if (path === '/api/issues') {
         if (method === 'GET') return send(200, list.all());
-        if (method === 'POST') return send(201, insert.get(...await readIssue(req)));
+        if (method === 'POST') return send(201, insert.get(...(await readIssue(req))));
       }
       const match = path.match(/^\/api\/issues\/(\d+)$/);
       if (match && ['PUT', 'DELETE'].includes(method)) {
-        const row = method === 'DELETE' ? remove.get(match[1]) :
-          update.get(...await readIssue(req), match[1]);
+        const row =
+          method === 'DELETE'
+            ? remove.get(match[1])
+            : update.get(...(await readIssue(req)), match[1]);
         if (row) return send(200, row);
       }
       send(404, { error: 'Not found' });
