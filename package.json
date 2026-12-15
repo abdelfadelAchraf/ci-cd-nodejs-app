@@ -1,0 +1,11 @@
+{
+  "name": "dayboard",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "start": "node src/start.js",
+    "test": "node --test"
+  }
+}
