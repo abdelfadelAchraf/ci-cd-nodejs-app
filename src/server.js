@@ -1,5 +1,14 @@
 import { createServer } from 'node:http';
+import { readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
+
+const assets = new Map([
+  ['/', 'index.html', 'text/html'],
+  ['/board.js', 'board.js', 'text/javascript'],
+  ['/style.css', 'style.css', 'text/css']
+].map(([path, file, type]) => [path, {
+  type, content: readFileSync(new URL('../public/' + file, import.meta.url))
+}]));
 
 function error(status, message) {
   return Object.assign(new Error(message), { status });
@@ -50,6 +59,14 @@ export function createApp(filename = ':memory:') {
     try {
       const path = req.url.split('?')[0];
       const method = req.method;
+      if (method === 'GET' && assets.has(path)) {
+        const { type, content } = assets.get(path);
+        res.writeHead(200, {
+          'Content-Type': type + '; charset=utf-8',
+          'Content-Security-Policy': "default-src 'self'; frame-ancestors 'none'"
+        });
+        return res.end(content);
+      }
       if (method === 'GET' && path === '/health') {
         db.prepare('SELECT id FROM issues LIMIT 1').get();
         return send(200, { status: 'ok' });
