@@ -42,3 +42,80 @@ jobs:
       - run: npm install --no-save --package-lock=false @playwright/test@1.56.1
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
+
+  container:
+    needs: [api, browser]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - run: docker build -t dayboard:test .
+      - name: Smoke test container and volume persistence
+        run: |
+          docker run -d --name board -p 127.0.0.1:3000:3000 -v board-data:/data dayboard:test
+          curl -fsS --retry 8 --retry-all-errors --retry-delay 1 http://127.0.0.1:3000/health
+          curl -fsS -H 'Content-Type: application/json' -d '{"title":"Smoke test"}' http://127.0.0.1:3000/api/issues
+          docker stop board
+          docker rm board
+          docker run -d --name board -p 127.0.0.1:3000:3000 -v board-data:/data dayboard:test
+          curl -fsS --retry 8 --retry-all-errors --retry-delay 1 http://127.0.0.1:3000/api/issues | grep -q 'Smoke test'
+      - if: failure()
+        run: docker logs board
+      - if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        run: docker save dayboard:test -o dayboard.tar
+      - uses: actions/upload-artifact@v4
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        with:
+          name: tested-image
+          path: dayboard.tar
+          retention-days: 1
+
+  publish:
+    needs: container
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      image: ${{ steps.push.outputs.image }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: tested-image
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - id: push
+        run: |
+          docker load -i dayboard.tar
+          image="ghcr.io/${GITHUB_REPOSITORY,,}:${GITHUB_SHA}"
+          docker tag dayboard:test "$image"
+          docker push "$image"
+          echo "image=$image" >> "$GITHUB_OUTPUT"
+
+  staging:
+    needs: publish
+    if: vars.STAGING_ENABLED == 'true' && github.event.repository.private
+    runs-on: [self-hosted, linux, x64, dayboard]
+    environment: staging
+    concurrency: dayboard-staging
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - run: bash scripts/deploy.sh "${{ needs.publish.outputs.image }}"
